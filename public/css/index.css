@@ -228,6 +228,33 @@
         font-weight: 600;
       }
 
+      /* Inicio de sesión */
+      .login {
+        max-width: 420px;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .btn-ver {
+        --bs-btn-color: var(--tinta-suave);
+        --bs-btn-bg: var(--fondo);
+        --bs-btn-border-color: #c4c4c4;
+        --bs-btn-hover-color: var(--tinta);
+        --bs-btn-hover-bg: var(--fondo);
+        --bs-btn-hover-border-color: var(--foco);
+        --bs-btn-active-color: var(--tinta);
+        --bs-btn-active-bg: var(--linea);
+        --bs-btn-active-border-color: var(--foco);
+        --bs-btn-focus-shadow-rgb: 232, 111, 0;
+        min-width: 5.5rem;
+        padding-inline: 0.75rem;
+      }
+      /* Edge agrega su propio botón para ver la contraseña */
+      #contrasena::-ms-reveal {
+        display: none;
+      }
+
       /* En iPhone, los campos con letra menor de 16px hacen zoom al tocarlos */
       @media (pointer: coarse) {
         .form-control,
