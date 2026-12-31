@@ -4,11 +4,9 @@
 // Mientras esté vacía, el formulario valida pero no envía ni guarda nada.
 const URL_ENVIO = "";
 
-const SUCURSALES = ["CAES", "Malacatán", "Mazatenango", "Morales", "Petén", "Puerto San José"];
-const DISTRIBUIDORES = ["Khe Motors", "Moto Galería"];
-const PRODUCTOS = ["C-Fácil", "C-Móvil"];
-// "PLus" está escrito igual que en el Excel, para que coincida con los registros existentes.
-const UNIDADES = ["Ape City 200", "Ape City NXT PLus 230", "Ape Xtra DX 230", "Ape Xtra 501", "Khe Motors"];
+// Entrega las opciones de sucursal, distribuidor, producto y unidad.
+const URL_CATALOGOS = "../../api/catalogos.php";
+
 
 const VENDEDORES = {
   General: ["N/A", "Vendedor externo", "Marketing GT", "Marketing MX", "Grupo Unimotores"],
@@ -155,11 +153,28 @@ function llenar(select, opciones, vacio = "Selecciona…") {
   }
 }
 
-llenar($("sucursal"), SUCURSALES);
-llenar($("distribuidor"), DISTRIBUIDORES);
+// Sucursales, distribuidores, productos y unidades vienen de la base de datos.
+// Cada opción envía el id del registro, no el nombre.
+const CATALOGOS = { sucursal: "sucursales", distribuidor: "distribuidores", producto: "productos", unidad: "unidades" };
+
+async function cargarCatalogos() {
+  const campos = Object.keys(CATALOGOS);
+  campos.forEach((campo) => llenar($(campo), [], "Cargando…"));
+  try {
+    const r = await fetch(URL_CATALOGOS);
+    if (!r.ok) throw new Error(r.status);
+    const datos = await r.json();
+    campos.forEach((campo) => {
+      llenar($(campo), []);
+      datos[CATALOGOS[campo]].forEach((o) => $(campo).add(new Option(o.nombre, o.id)));
+    });
+  } catch {
+    campos.forEach((campo) => llenar($(campo), [], "No disponible"));
+    avisar("danger", "No se pudieron cargar las listas de sucursal, distribuidor, producto y unidad. Recarga la página.");
+  }
+}
+
 llenar($("vendedor"), VENDEDORES);
-llenar($("producto"), PRODUCTOS);
-llenar($("unidad"), UNIDADES);
 llenar($("departamento"), Object.keys(MUNICIPIOS));
 
 $("documentos").innerHTML = DOCUMENTOS.map(
@@ -259,3 +274,4 @@ form.addEventListener("submit", async (e) => {
 
 actualizarMunicipios();
 ponerFecha();
+cargarCatalogos();
